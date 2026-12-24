@@ -12,7 +12,10 @@ from pathlib import Path
 from queue import Empty, SimpleQueue
 from threading import Lock, Thread, Timer
 
-from engine_tools import CANCEL_POLL_SECONDS, EngineTools, MAX_SECONDS, RATE, checked_audio, control_sample, mic_number, number, retry_locked
+if __package__:
+    from .engine_tools import CANCEL_POLL_SECONDS, EngineTools, MAX_SECONDS, RATE, checked_audio, control_sample, mic_number, number, retry_locked
+else:
+    from engine_tools import CANCEL_POLL_SECONDS, EngineTools, MAX_SECONDS, RATE, checked_audio, control_sample, mic_number, number, retry_locked
 
 logger = logging.getLogger(__name__)
 

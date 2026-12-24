@@ -1,5 +1,7 @@
 # Firing Order MCP
 
+<!-- mcp-name: io.github.RaceAndFinishFirst/firing-order-mcp -->
+
 A standalone, unofficial [Model Context Protocol](https://modelcontextprotocol.io/)
 server for [Meenic's Firing Order](https://github.com/Meenic/firing-order).
 Use a local MCP client to explore engines, generate WAVs and inspect telemetry.
@@ -64,6 +66,19 @@ For Linux and macOS single-configuration generators use
 the inventory. For the extended build also check `--machine-version`.
 
 ## Connect a local MCP client
+
+### Packaged server (0.1.1)
+
+Once published, install with `python -m pip install firing-order-mcp==0.1.1`
+in a dedicated virtual environment. Set the client command to the absolute
+path of `Scripts/firing-order-mcp.exe` (Windows) or `bin/firing-order-mcp`
+(Linux/macOS) inside that environment. Omit the script argument and keep
+the environment settings in the example below. A registry client using
+`uvx` also needs the separate simulator and `FIRING_ORDER_BINARY`.
+For crash recovery use `python -m firing_order_mcp.recover_drive` in the
+installed environment with the same two paths shown below.
+
+### Source checkout
 
 From this plugin directory, create a Python 3.11 or 3.12 virtual environment.
 The SDK version used in Windows testing was 1.30.0.
@@ -368,6 +383,6 @@ working default device.
 
 Independent plugin maintained by RaceAndFinishFirst. Firing Order and its
 procedural engine are by Meenic. The adapter originated in the MIT-licensed
-Firing Order integration proposal. See [LICENSE](LICENSE) for the MIT terms
+Firing Order integration proposal. See [LICENSE](https://github.com/RaceAndFinishFirst/firing-order-mcp/blob/main/LICENSE) for the MIT terms
 and attribution. Obtain the simulator separately under its
 [upstream license](https://github.com/Meenic/firing-order/blob/main/LICENSE).

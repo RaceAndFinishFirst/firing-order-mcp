@@ -1,0 +1,90 @@
+name: Publish firing-order-mcp 0.1.1 to PyPI
+
+# Before dispatch, restrict the pypi environment to tag v0.1.1 and require review.
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full reviewed commit SHA for tag v0.1.1
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: pypi-firing-order-mcp-0.1.1
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'RaceAndFinishFirst/firing-order-mcp' &&
+      github.ref == 'refs/tags/v0.1.1' &&
+      github.sha == inputs.reviewed_sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build sdist and wheel from sdist
+        run: |
+          python -m venv "$RUNNER_TEMP/build-env"
+          source "$RUNNER_TEMP/build-env/bin/activate"
+          python -m pip install --only-binary=:all: --index-url https://pypi.org/simple build==1.6.1 hatchling==1.33.0 twine==7.0.0
+          python -m build --no-isolation
+          python -m twine check --strict dist/*
+      - name: Check release identity and show hashes for approval
+        run: |
+          python - <<'PY'
+          import email, json, pathlib, tarfile, tomllib, zipfile
+          root = pathlib.Path
+          project = tomllib.loads(root("pyproject.toml").read_text())["project"]
+          server = json.loads(root("server.json").read_text())
+          package, = server["packages"]
+          assert project["name"] == package["identifier"] == "firing-order-mcp"
+          assert project["version"] == server["version"] == package["version"] == "0.1.1"
+          assert server["name"] == "io.github.RaceAndFinishFirst/firing-order-mcp"
+          marker = "<!-- mcp-name: " + server["name"] + " -->"
+          stem = "firing_order_mcp-0.1.1"
+          wheel = root("dist", stem + "-py3-none-any.whl")
+          source = root("dist", stem + ".tar.gz")
+          assert set(root("dist").iterdir()) == {wheel, source}
+          with zipfile.ZipFile(wheel) as z, tarfile.open(source) as t:
+              for data in (z.read(stem + ".dist-info/METADATA"), t.extractfile(stem + "/PKG-INFO").read()):
+                  meta = email.message_from_bytes(data)
+                  assert meta["Name"] == project["name"] and meta["Version"] == project["version"]
+                  assert marker in data.decode().splitlines()
+              print(*sorted(z.namelist()), *sorted(t.getnames()), sep="\n")
+          PY
+          sha256sum dist/* | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: pypi
+      url: https://pypi.org/project/firing-order-mcp/0.1.1/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pypi-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          attestations: true

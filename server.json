@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.RaceAndFinishFirst/firing-order-mcp",
+  "title": "Firing Order MCP",
+  "description": "Unofficial local engine sound tools. Requires a separate Firing Order executable.",
+  "repository": {
+    "url": "https://github.com/RaceAndFinishFirst/firing-order-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "firing-order-mcp",
+      "version": "0.1.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "FIRING_ORDER_BINARY",
+          "description": "Absolute path to the trusted Firing Order executable",
+          "isRequired": true,
+          "format": "filepath"
+        },
+        {
+          "name": "FIRING_ORDER_OUTPUT_DIR",
+          "description": "Private writable directory for WAV and CSV output",
+          "isRequired": false,
+          "format": "filepath"
+        },
+        {
+          "name": "FIRING_ORDER_ENABLE_SPEAKERS",
+          "description": "Set to 1 only to allow audible protocol 3 demos. Off by default.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

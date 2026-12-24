@@ -8,8 +8,12 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing_extensions import TypedDict
 
-from drive_sessions import DriveSessions, MAX_ADVANCE_SECONDS
-from engine_tools import EngineTools, Microphone, MAX_BATCH_SECONDS, MAX_PLAY_SECONDS, MAX_SECONDS, MAX_STEPS
+if __package__:
+    from .drive_sessions import DriveSessions, MAX_ADVANCE_SECONDS
+    from .engine_tools import EngineTools, Microphone, MAX_BATCH_SECONDS, MAX_PLAY_SECONDS, MAX_SECONDS, MAX_STEPS
+else:
+    from drive_sessions import DriveSessions, MAX_ADVANCE_SECONDS
+    from engine_tools import EngineTools, Microphone, MAX_BATCH_SECONDS, MAX_PLAY_SECONDS, MAX_SECONDS, MAX_STEPS
 
 EngineID = Annotated[int, Field(strict=True, ge=1)]
 RenderSeconds = Annotated[float, Field(strict=True, ge=0.5, le=MAX_SECONDS, allow_inf_nan=False)]
@@ -445,5 +449,9 @@ async def analyze_render(render_id: str) -> Analysis:
     return await call("analyze", render_id)
 
 
-if __name__ == "__main__":
+def main() -> None:
     mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

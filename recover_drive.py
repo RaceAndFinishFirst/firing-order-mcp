@@ -4,7 +4,10 @@ import struct
 import wave
 from pathlib import Path
 
-from engine_tools import MAX_SECONDS, RATE
+if __package__:
+    from .engine_tools import MAX_SECONDS, RATE
+else:
+    from engine_tools import MAX_SECONDS, RATE
 
 # WavWriter writes these sizes before streaming PCM and patches them on close.
 EMPTY_HEADER = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36, b"WAVE", b"fmt ", 16,
