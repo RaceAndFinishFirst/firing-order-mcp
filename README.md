@@ -69,7 +69,7 @@ the inventory. For the extended build also check `--machine-version`.
 
 ### Packaged server (0.1.1)
 
-Once published, install with `python -m pip install firing-order-mcp==0.1.1`
+Install with `python -m pip install firing-order-mcp==0.1.1`
 in a dedicated virtual environment. Set the client command to the absolute
 path of `Scripts/firing-order-mcp.exe` (Windows) or `bin/firing-order-mcp`
 (Linux/macOS) inside that environment. Omit the script argument and keep
@@ -392,9 +392,31 @@ unofficial protocol 3 build. Only protocol 3 exposed all 27 tools and ran
 the drive lifecycle check. The SDK 1.30.0 cancellation race described above
 can disconnect a client and lose an open drive.
 
-Official simulator downloads and installed-wheel speaker playback were
-untested. Linux and macOS installed-wheel and desktop-client operation,
-audible playback on those platforms and Intel Mac execution remain unverified.
+### Windows Codex client check (2026-12-24 UTC)
+
+The installed Codex CLI app-server backend (`0.180.0-alpha.5.1`) started
+an ephemeral thread, but the sandbox blocked both MCP server launches.
+On retry with local process access and a temporary configuration, Codex
+launched the plugin installed from the locally built Windows 0.1.1 wheel.
+All ten files inside that wheel matched the PyPI wheel byte for byte.
+Only the ZIP creator-platform fields differed.
+
+Codex discovered 7 tools on stock main (`5a431e8`) and 27 on the separately
+built unofficial protocol 3 executable. Twelve non-playback calls succeeded.
+Each mode ran `status`, `list_engines`, `render_engine` and `analyze_render`.
+For the one-second 1.9 TDI cabin render, the WAVs and telemetry CSVs were
+byte-identical across modes. Both analyses reported -22.80 dBFS RMS.
+Protocol 3 also ran `start_drive`, `advance_drive`, `drive_telemetry` and
+`stop_drive`.
+
+A thirteenth call, `play_engine` on protocol 3, reported completion.
+Audibility was not confirmed. This representative check did not exercise
+every tool, graphical chat, natural-language tool selection or the known
+SDK 1.30.0 cancellation race.
+
+Official simulator downloads remain untested. Linux and macOS installed-wheel
+operation, desktop-client use and audible playback remain unverified, as
+does Intel Mac execution.
 Linux playback requires an ALSA runtime and a working default device.
 
 ## Credits and license
