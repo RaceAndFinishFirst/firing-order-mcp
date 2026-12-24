@@ -374,10 +374,28 @@ The predecessor integration passed automated checks on Windows, Linux
 (Python 3.11 and 3.12) and Apple Silicon macOS. Its 20 engines passed native
 self-tests and six-second audio parity comparisons. Windows desktop-client
 operation and quiet but audible playback were confirmed with that integration.
-The standalone layout and its two discovery modes have local Windows coverage.
-Linux and macOS desktop-client and audible operation, and Intel Mac runtime
-behavior, remain unverified. Linux playback requires an ALSA runtime and a
-working default device.
+
+### Compatibility recheck (2026-12-24 UTC)
+
+The read-only check found the upstream, protocol 3 and plugin refs and the
+published 0.1.1 artifacts unchanged. No tests were rerun.
+
+Earlier Windows tests passed all seven stock tools on both upstream source
+builds. Only [main at 5a431e8](https://github.com/Meenic/firing-order/commit/5a431e8bf96b47bdd4cb2b8a9c81c29f141c96ba)
+had the 1.9 TDI (engine 20), which passed rendering and analysis.
+[v1.1.1 at 622b846](https://github.com/Meenic/firing-order/commit/622b846b9e3e410847e0b8aa8018cb1798b86d5c)
+had 19 engines. Its targeted check used engine 19 (Fart Engine).
+
+The standalone suite passed 27/27. The locally installed 0.1.1 wheel passed
+discovery and TDI rendering and analysis with stock main and the separate
+unofficial protocol 3 build. Only protocol 3 exposed all 27 tools and ran
+the drive lifecycle check. The SDK 1.30.0 cancellation race described above
+can disconnect a client and lose an open drive.
+
+Official simulator downloads and installed-wheel speaker playback were
+untested. Linux and macOS installed-wheel and desktop-client operation,
+audible playback on those platforms and Intel Mac execution remain unverified.
+Linux playback requires an ALSA runtime and a working default device.
 
 ## Credits and license
 
