@@ -410,9 +410,17 @@ Protocol 3 also ran `start_drive`, `advance_drive`, `drive_telemetry` and
 `stop_drive`.
 
 A thirteenth call, `play_engine` on protocol 3, reported completion.
-Audibility was not confirmed. This representative check did not exercise
-every tool, graphical chat, natural-language tool selection or the known
-SDK 1.30.0 cancellation race.
+
+In a separate listener check, the Codex CLI app-server used plugin 0.1.1
+and the separately built unofficial protocol 3 executable to play the
+1.9 TDI once for 2 seconds at plugin volume 0.15. `play_engine` returned
+`completed: true`. The live Windows output meter peaked at 0.0389, and
+the listener reported "heard". This confirms audible playback only on
+the tested Windows setup with Razer Leviathan V2 X speakers.
+
+These checks did not exercise every tool, graphical chat, natural-language
+tool selection or the known SDK 1.30.0 cancellation race. Playback on other
+devices remains unverified.
 
 Official simulator downloads remain untested. Linux and macOS installed-wheel
 operation, desktop-client use and audible playback remain unverified, as
